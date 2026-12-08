@@ -1,0 +1,213 @@
+<title>Last Call Catcher</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a hands-on training game set at Next Door, built on problem 5.5
+   IDEA the specials chalkboard behind the bar: four training shifts, each one a puzzle you solve by running nights and watching the tally
+   PICTURE the chalkboard tally: every night's food share chalked into a growing pile, with brackets and labels drawn on as you learn
+   COLOUR slate #23332d, chalk #f3efe6, amber #f2a900, chalk pink #ff8fa3, chalk blue #7fd1e8, wood frame #6b3f22
+   TYPE Patrick Hand for chalk titles and numbers + Nunito for reading
+   LAYOUT laptop: board left, shift card right; phone: shift tabs, board, card */
+:root{color-scheme:dark;--bg:#14201b;--slate:#23332d;--chalk:#f3efe6;--dim:#b7c4bd;--amber:#f2a900;--pink:#ff8fa3;--blue:#7fd1e8;--wood:#6b3f22;--ok:#7ee08a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--chalk);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding-block:16px 26px;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:12px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px}
+h1{margin:0;font:400 clamp(34px,5vw,50px)/1 "Patrick Hand",cursive;color:var(--amber)}
+header p{margin:0;color:var(--dim);font-size:15px}
+.jar{font:400 22px/1 "Patrick Hand",cursive;color:var(--chalk);background:#1b2a24;border:2px solid var(--amber);border-radius:999px;padding:8px 14px;white-space:nowrap}
+.jar b{color:var(--amber);font-weight:400}
+.boom{position:fixed;inset:0;pointer-events:none;z-index:9}
+.boom i{position:absolute;top:-20px;font:400 26px/1 "Patrick Hand",cursive;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.boom{display:none}}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{font:400 19px/1 "Patrick Hand",cursive;background:transparent;color:var(--dim);border:2px dashed #4b5f56;border-radius:12px;padding:9px 12px;cursor:pointer;min-height:44px}
+.tab.on{color:var(--bg);background:var(--amber);border:2px solid var(--amber)}
+.tab.done::after{content:" ✓";color:var(--ok)}
+.tab.on.done::after{color:var(--bg)}
+.game{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;align-items:start}
+.board{background:var(--slate);border:12px solid var(--wood);border-radius:14px;box-shadow:inset 0 0 60px rgba(0,0,0,.35);padding:12px 14px}
+.board h2{margin:0;font:400 26px/1.1 "Patrick Hand",cursive;color:var(--chalk)}
+.board .sub{margin:2px 0 0;color:var(--dim);font-size:14px}
+.fig{position:relative;height:340px;margin-top:6px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.ticker{display:flex;flex-wrap:wrap;gap:6px 16px;font:400 20px/1.2 "Patrick Hand",cursive;color:var(--dim);min-height:26px}
+.ticker b{color:var(--amber);font-weight:400}
+.card{background:var(--chalk);color:#1b2a24;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;border:3px solid #0d1713}
+.card .k{font:400 20px/1 "Patrick Hand",cursive;color:#a16a00}
+.card h3{margin:0;font:400 30px/1.05 "Patrick Hand",cursive}
+.card p{margin:0}
+.goal{background:#fff;border:2px solid #1b2a24;border-radius:12px;padding:10px 12px}
+.goal b{display:block;font:400 19px/1.2 "Patrick Hand",cursive;color:#a16a00}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:400 21px/1 "Patrick Hand",cursive;border:3px solid #1b2a24;border-radius:12px;padding:11px 14px;cursor:pointer;background:var(--amber);color:#1b2a24;box-shadow:0 3px 0 #1b2a24;min-height:46px}
+.btn.ghost{background:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #1b2a24}
+.btn:focus-visible,.tile:focus-visible,.slot:focus-visible,.tab:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.learn{background:#1b2a24;color:var(--chalk);border-radius:12px;padding:12px 14px;font-size:15px}
+.learn b{color:var(--amber)}
+.learn .big{display:block;font:400 22px/1.2 "Patrick Hand",cursive;color:var(--ok);margin-bottom:4px}
+.formula{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font:400 30px/1 "Patrick Hand",cursive}
+.slot{min-width:78px;min-height:50px;border:3px dashed #1b2a24;border-radius:10px;display:grid;place-items:center;background:#fff;cursor:pointer;font:inherit;font-size:24px;color:#1b2a24;padding:0 6px}
+.slot.filled{border-style:solid;background:#fdf0c9}
+.slot.bad{border-color:#d33a2c;background:#ffd9d3}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}
+.tile{font:400 22px/1 "Patrick Hand",cursive;border:2px solid #1b2a24;border-radius:10px;padding:10px 12px;background:#fff;color:#1b2a24;cursor:pointer;min-height:44px}
+.tile.sel{background:var(--amber)}
+.tile.used{opacity:.35}
+label.sl{display:flex;justify-content:space-between;align-items:baseline;font-weight:800}
+label.sl b{font:400 24px/1 "Patrick Hand",cursive;color:#a16a00}
+input[type=range]{width:100%;height:32px;accent-color:#c98a00}
+.meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.meter{border-radius:12px;padding:8px 10px;background:#fff;border:2px solid #1b2a24;font-size:14px}
+.meter b{display:block;font:400 24px/1.1 "Patrick Hand",cursive}
+.meter.ok b{color:#1f7a4d}.meter.no b{color:#c0392b}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badges span{font:400 18px/1 "Patrick Hand",cursive;padding:8px 10px;border-radius:999px;background:#e9e2d2;color:#6b5f48}
+.badges span.got{background:var(--ok);color:#10261d}
+.note{margin:0;font-size:13px;color:var(--dim)}
+@media(max-width:880px){.game{grid-template-columns:minmax(0,1fr)}.fig{height:280px}}
+@media(max-width:480px){.fig{height:240px}.formula{font-size:24px}.slot{min-width:62px;font-size:20px}}
+</style>
+
+<div class="wrap">
+  <header><h1>Last Call Catcher</h1><p>4 quick shifts · problem 5.5 at Next Door · clear a shift to earn tips</p><span class="jar" id="jar">Tip jar <b>$0</b></span></header>
+  <nav class="tabs" id="tabs" aria-label="Training shifts"></nav>
+  <div class="game">
+    <section class="board" aria-label="Chalkboard tally">
+      <h2 id="bt">Nightly food share</h2>
+      <p class="sub" id="bs">Each chalk mark is one night: a random sample of checks, and the share that had food.</p>
+      <div class="fig" id="fig"><svg id="svg" role="img" aria-label="Tally of nightly food shares"></svg></div>
+      <div class="ticker" id="tick"></div>
+    </section>
+    <section class="card" id="card" aria-live="polite"></section>
+  </div>
+  <p class="note">The 8% food share and check counts are practice numbers that match problem 5.5 (homes become checks), not Next Door's real sales.</p>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id),svg=$('svg'),fig=$('fig'),card=$('card');
+const SHIFTS=["1 · The pile","2 · The formula","3 · Slow night","4 · The shape"];
+let S={shift:0,done:[false,false,false,false]},T={n:800,p:.08,nights:[],band:null,last:null},anim=0;
+const se=(p,n)=>Math.sqrt(p*(1-p)/n);
+function night(n,p){let k=0;for(let j=0;j<n;j++)if(Math.random()<p)k++;return{k,n,v:k/n}}
+const pct=(v,d=1)=>(v*100).toFixed(d)+'%';
+// ---------- chalkboard ----------
+function draw(){
+ const W=fig.clientWidth,H=fig.clientHeight,L=10,R=10,Tp=26,B=30;
+ const s0=se(T.p,T.n),w=Math.max(.03,4.6*Math.max(s0,se(T.p,800)));
+ const lo=Math.max(0,T.p-w),hi=T.p+w,nb=Math.max(20,Math.min(46,Math.floor(W/16))),bw=(hi-lo)/nb;
+ const c=new Array(nb).fill(0);let out=0;T.nights.forEach(o=>{const b=Math.floor((o.v-lo)/bw);if(b>=0&&b<nb)c[b]++;else out++});
+ const mx=Math.max(10,...c),X=v=>L+(v-lo)/(hi-lo)*(W-L-R),pw=(W-L-R)/nb;
+ let s='';
+ // band (shift 3 guess) and SE brackets (shift 2+)
+ if(T.band){const x0=X(T.p-T.band),x1=X(T.p+T.band);s+=`<rect x="${x0}" y="${Tp}" width="${x1-x0}" height="${H-B-Tp}" fill="#7fd1e8" opacity=".14"/><line x1="${x0}" x2="${x0}" y1="${Tp}" y2="${H-B}" stroke="#7fd1e8" stroke-width="2" stroke-dasharray="6 5"/><line x1="${x1}" x2="${x1}" y1="${Tp}" y2="${H-B}" stroke="#7fd1e8" stroke-width="2" stroke-dasharray="6 5"/><text x="${(x0+x1)/2}" y="${Tp-8}" class="ch" fill="#7fd1e8" text-anchor="middle">your band ±${(T.band*100).toFixed(1)} pts</text>`}
+ if(T.brackets){const e=se(T.p,T.n);[[1,'#ff8fa3','±1 SE'],[2,'#f2a900','±2 SE']].forEach(([k,col,lab],i)=>{const x0=X(T.p-k*e),x1=X(T.p+k*e),y=H-B-4+i*20;s+=`<path d="M${x0} ${y-6}V${y}H${x1}V${y-6}" fill="none" stroke="${col}" stroke-width="2.5"/><text x="${x1+6}" y="${y+4}" class="ch" fill="${col}" font-size="16">${lab}</text>`})}
+ c.forEach((k,i)=>{if(!k)return;const h=(H-Tp-B-48)*k/mx;s+=`<path d="M${(L+i*pw+2).toFixed(1)} ${(H-B-48).toFixed(1)}v${(-h).toFixed(1)}h${(pw-4).toFixed(1)}v${h.toFixed(1)}" fill="rgba(243,239,230,.14)" stroke="#f3efe6" stroke-width="2" stroke-linejoin="round"/>`});
+ s+=`<line x1="${L}" x2="${W-R}" y1="${H-B-48}" y2="${H-B-48}" stroke="#f3efe6" stroke-width="2"/>`;
+ // axis
+ const step=hi-lo>.2?.05:hi-lo>.08?.02:.01;
+ for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step){const x=X(v);if(x<L+12||x>W-R-12)continue;s+=`<text x="${x}" y="${H-B-28}" class="ch" fill="#b7c4bd" text-anchor="middle" font-size="16">${Math.round(v*100)}%</text>`}
+ const xp=X(T.p);s+=`<line x1="${xp}" x2="${xp}" y1="${Tp}" y2="${H-B-48}" stroke="#f2a900" stroke-width="2" stroke-dasharray="2 6"/><text x="${xp}" y="${Tp-8}" class="ch" fill="#f2a900" text-anchor="middle">${T.band?'':'true '+pct(T.p,0)}</text>`;
+ if(T.label){s+=`<text x="${W/2}" y="${H-6}" class="ch" fill="#7ee08a" text-anchor="middle" font-size="20">${T.label}</text>`}
+ if(!T.nights.length)s+=`<text x="${W/2}" y="${(H-B)/2}" class="ch" fill="#b7c4bd" text-anchor="middle" font-size="22">No nights yet. Run some on the right.</text>`;
+ svg.innerHTML=`<style>.ch{font-family:"Patrick Hand",cursive;font-size:18px}</style>`+s;
+ const n=T.nights.length,m=n?T.nights.reduce((a,o)=>a+o.v,0)/n:0,sd=n>2?Math.sqrt(T.nights.reduce((a,o)=>a+(o.v-m)**2,0)/(n-1)):0;
+ $('tick').innerHTML=`<span>Nights <b>${n}</b></span><span>Checks each <b>${T.n}</b></span>${T.last?`<span>Last night <b>${T.last.k} of ${T.last.n}</b> = <b>${pct(T.last.v)}</b></span>`:''}${n>2?`<span>Spread <b>${(sd*100).toFixed(2)} pts</b></span>`:''}`;
+}
+new ResizeObserver(draw).observe(fig);
+function run(count,then){
+ cancelAnimationFrame(anim);let left=count;const per=Math.max(1,Math.ceil(count/40));
+ const step=()=>{for(let i=0;i<per&&left>0;i++,left--){T.last=night(T.n,T.p);T.nights.push(T.last)}draw();if(left>0)anim=requestAnimationFrame(step);else then&&then()};step();
+}
+const inside=(e,k)=>T.nights.filter(o=>Math.abs(o.v-T.p)<=k*e).length/T.nights.length;
+// ---------- shifts ----------
+function tabs(){$('tabs').innerHTML=SHIFTS.map((t,i)=>`<button class="tab${i===S.shift?' on':''}${S.done[i]?' done':''}" data-i="${i}">Shift ${t}</button>`).join('');$('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(+b.dataset.i))}
+function go(i){S.shift=i;cancelAnimationFrame(anim);T={n:800,p:.08,nights:[],band:null,last:null,brackets:false,label:''};tabs();[s1,s2,s3,s4][i]()}
+function win(i){S.done[i]=true;tabs();$('jar').innerHTML='Tip jar <b>$'+S.done.filter(Boolean).length*25+'</b>';const d=document.createElement('div');d.className='boom';d.innerHTML=[...Array(28)].map((_,k)=>`<i style="left:${Math.random()*100}%;color:${['#f2a900','#ff8fa3','#7fd1e8','#7ee08a'][k%4]};animation-delay:${Math.random()*.5}s">${['★','$','✦','8%'][k%4]}</i>`).join('');document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
+function nextBtn(i){return i<3?`<button class="btn" id="nx">On to Shift ${SHIFTS[i+1]} ▶</button>`:''}
+function bindNext(i){const b=$('nx');if(b)b.onclick=()=>go(i+1)}
+// Shift 1: build the sampling distribution
+function s1(){
+ $('bt').textContent='Food share, night by night';
+ const paint=()=>{const n=T.nights.length,got=n>=200;
+  card.innerHTML=`<span class="k">Shift 1 of 4 · 5.5(a)</span><h3>Run 200 nights</h3>
+  <p>Each night, grab <b>800 random checks</b> and chalk the share that had food. The true share is 8%, but one night never hits it exactly.</p>
+  <div class="goal"><b>Goal</b>Chalk 200 nights and watch what shape the tally makes. (${Math.min(n,200)}/200)</div>
+  <div class="row"><button class="btn ghost" id="a1">+1 night</button><button class="btn ghost" id="a10">+10 nights</button><button class="btn" id="a100">+100 nights</button></div>
+  ${got?`<div class="learn"><span class="big">You just built a sampling distribution.</span>The pile of every night's sample share has a name: the <b>sampling distribution of the sample proportion</b>. That's the answer to 5.5(a). Most nights land near 8%, a few miss by 2 points or more.</div>${nextBtn(0)}`:`<p class="note" style="color:#4a6356">Try +1 a few times first and read the ticker under the board.</p>`}`;
+  $('a1').onclick=()=>run(1,paint);$('a10').onclick=()=>run(10,paint);$('a100').onclick=()=>run(100,paint);
+  if(got){if(!S.done[0])win(0);T.label='the sampling distribution';draw();bindNext(0)}};
+ paint();draw();
+}
+// Shift 2: build the SE formula
+function s2(){
+ $('bt').textContent='How wide is the pile?';T.label='';run(300);
+ const TILES=['0.08','0.92','800','1,000','250','0.5'],need=['0.08','0.92','800'];let slots=[null,null,null],sel=null,msg='';
+ const paint=()=>{
+  const full=slots.every(Boolean),right=full&&slots.join()===need.join(),swapped=full&&!right&&[...slots].sort().join()===[...need].sort().join()&&slots[2]==='800';
+  card.innerHTML=`<span class="k">Shift 2 of 4 · 5.5(c, d)</span><h3>Build the spread formula</h3>
+  <p>The board shows 300 nights of 800 checks. How wide is that pile? Tap a tile, then tap a slot.</p>
+  <div class="formula" aria-label="Formula: square root of p times one minus p over n">√( <button class="slot${slots[0]?' filled':''}" data-s="0" aria-label="p">${slots[0]||'p'}</button> × <button class="slot${slots[1]?' filled':''}" data-s="1" aria-label="1 minus p">${slots[1]||'1−p'}</button> ÷ <button class="slot${slots[2]?' filled':''}" data-s="2" aria-label="n">${slots[2]||'n'}</button> )</div>
+  <div class="tiles">${TILES.map(t=>`<button class="tile${sel===t?' sel':''}${slots.includes(t)?' used':''}" data-t="${t}">${t}</button>`).join('')}</div>
+  ${msg?`<p style="color:#c0392b;font-weight:800">${msg}</p>`:''}
+  ${right||swapped?`<div class="learn"><span class="big">= 0.0096, or 0.96 points</span>That number is the <b>standard error</b>: the spread of the sampling distribution (5.5(d)). On the board, <b>${Math.round(inside(se(.08,800),1)*100)}%</b> of your nights sit within ±1 SE and <b>${Math.round(inside(se(.08,800),2)*100)}%</b> within ±2 SE. That's how SE gets used: about 95% of samples land within 2 of them.</div>${nextBtn(1)}`:''}
+  <div class="row"><button class="btn ghost" id="clr">Clear slots</button></div>`;
+  card.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{sel=b.dataset.t;msg='';paint()});
+  card.querySelectorAll('.slot').forEach(b=>b.onclick=()=>{if(!sel)return;const i=+b.dataset.s;
+   if(i===2&&sel==='1,000')msg='1,000 is how many times you repeat the sampling, not checks per night. It never goes in the formula.';
+   else if(i===2&&sel==='250')msg='250 is the slow-night sample. Tonight is 800 checks.';
+   else if(i<2&&sel==='0.5')msg='0.5 is a guess. You know the share is 8%.';
+   else{slots=slots.map(x=>x===sel?null:x);slots[i]=sel}sel=null;paint()});
+  $('clr').onclick=()=>{slots=[null,null,null];msg='';paint()};
+  if(right||swapped){T.brackets=true;draw();if(!S.done[1])win(1);bindNext(1)}
+ };
+ paint();
+}
+// Shift 3: predict the slow-night spread
+function s3(){
+ $('bt').textContent='Slow Tuesday: 250 checks a night';T.n=250;T.band=.019;
+ let locked=false,res=null;
+ const paint=()=>{
+  card.innerHTML=`<span class="k">Shift 3 of 4 · 5.5(e)</span><h3>Call the slow-night spread</h3>
+  <p>On a busy night (800 checks), 95% of nights land within <b>±1.9 points</b> of 8%. Tonight you'll only see <b>250 checks</b>. Set the band where you think 95% of slow nights will land, then run 200 of them.</p>
+  <div><label class="sl" for="bd">Your band <b id="bdl">±${(T.band*100).toFixed(1)} pts</b></label><input id="bd" type="range" min="0.8" max="7" step="0.1" value="${(T.band*100).toFixed(1)}" ${locked?'disabled':''}></div>
+  <div class="row"><button class="btn" id="lk" ${locked?'disabled':''}>Lock it in and run 200 nights</button>${res?'<button class="btn ghost" id="rt">Try again</button>':''}</div>
+  ${res?`<div class="goal"><b>${res.hit?'Nailed it!':'Not quite'}</b>${res.rate}% of slow nights landed in your band. ${res.rate<90?'Too narrow: small samples bounce more than that.':res.rate>98&&T.band>.042?'Way too wide: you gave up precision you didn\'t need.':'That\'s right around 95%.'}</div>
+  <div class="learn"><span class="big">The answer: about ±3.4 points</span>Spread depends on <b>checks per night</b>: √(0.08 × 0.92 ÷ 250) = 0.0172, which is <b>√(800 ÷ 250) ≈ 1.8×</b> the busy-night 0.0096. That's 5.5(e). Running more nights doesn't shrink it, only bigger samples do. One slow Tuesday's food share can easily read 5% or 11% when the truth is 8%.</div>${res.hit?nextBtn(2):''}`:''}`;
+  $('bd').oninput=e=>{T.band=+e.target.value/100;$('bdl').textContent='±'+e.target.value+' pts';draw()};
+  $('lk').onclick=()=>{locked=true;paint();run(200,()=>{const r=Math.round(T.nights.filter(o=>Math.abs(o.v-T.p)<=T.band).length/2);res={rate:r,hit:r>=90&&T.band<=.045};if(res.hit&&!S.done[2])win(2);paint();bindNext(2)})};
+  const rt=$('rt');if(rt)rt.onclick=()=>{T.nights=[];T.last=null;locked=false;res=null;draw();paint()};
+  bindNext(2);
+ };
+ paint();draw();
+}
+// Shift 4: success-failure shape hunt
+function s4(){
+ $('bt').textContent='Shape hunt';T.n=40;T.p=.05;
+ let got={skew:false,bell:false},lastRun=null;
+ const paint=()=>{
+  const ey=T.n*T.p,en=T.n*(1-T.p),ok=ey>=10&&en>=10;
+  card.innerHTML=`<span class="k">Shift 4 of 4 · 5.5(b)</span><h3>Bend the pile</h3>
+  <p>Change checks per night and the true food share, then run 300 nights. Find one setting that makes a <b>lopsided</b> pile and one at <b>5%</b> that makes a <b>smooth bell</b>.</p>
+  <div><label class="sl" for="nn">Checks per night <b id="nnl">${T.n}</b></label><input id="nn" type="range" min="20" max="800" step="10" value="${T.n}"></div>
+  <div><label class="sl" for="pp">True food share <b id="ppl">${Math.round(T.p*100)}%</b></label><input id="pp" type="range" min="5" max="30" step="1" value="${Math.round(T.p*100)}"></div>
+  <div class="meters"><div class="meter ${ey>=10?'ok':'no'}">Expected with food<b>${ey.toFixed(0)}</b>need 10+</div><div class="meter ${en>=10?'ok':'no'}">Expected without<b>${en.toFixed(0)}</b>need 10+</div></div>
+  <button class="btn" id="rn">Run 300 nights</button>
+  <div class="badges"><span class="${got.skew?'got':''}">Lopsided pile ${got.skew?'✓':''}</span><span class="${got.bell?'got':''}">Bell at 5% ${got.bell?'✓':''}</span></div>
+  ${lastRun?`<p><b>${lastRun.ok?'Both counts are 10+, so the pile comes out symmetric.':'Expected food checks are under 10, so the pile leans right, bunched near 0%.'}</b></p>`:''}
+  ${got.skew&&got.bell?`<div class="learn"><span class="big">That's the success-failure rule.</span>When expected yes and no are both 10 or more, the sampling distribution is a symmetric bell. In 5.5 even the lowest case, 800 × 5% = 40, clears 10, so the answer to <b>5.5(b)</b> is <b>symmetric</b>.</div><div class="learn"><span class="big">Training complete</span>(a) the pile is the sampling distribution · (b) symmetric · (c) 0.0096 · (d) standard error · (e) about 1.8× wider with 250.</div>`:''}`;
+  $('nn').oninput=e=>{T.n=+e.target.value;T.nights=[];T.last=null;lastRun=null;paint();draw()};
+  $('pp').oninput=e=>{T.p=+e.target.value/100;T.nights=[];T.last=null;lastRun=null;paint();draw()};
+  $('rn').onclick=()=>{T.nights=[];const ok0=ok,p0=T.p;run(300,()=>{lastRun={ok:ok0};if(!ok0)got.skew=true;if(ok0&&Math.round(p0*100)===5)got.bell=true;if(got.skew&&got.bell&&!S.done[3])win(3);paint()})};
+ };
+ paint();draw();
+}
+function start(){tabs();s1();draw()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start();
+}
+</script>

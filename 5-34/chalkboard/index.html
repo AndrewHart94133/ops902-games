@@ -1,0 +1,267 @@
+<title>5.34 Watch the Shape Change</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: hands-on chalkboard training game for one OpenIntro homework problem, Next Door bar theme
+   IDEA the specials chalkboard behind the bar: short shifts, each one a puzzle you solve by doing
+   PICTURE the board: piles of simulated samples, shaded curves, number lines and chalked equations that react to every move
+   COLOUR slate #23332d, chalk #f3efe6, amber #f2a900, chalk pink #ff8fa3, chalk blue #7fd1e8, wood #6b3f22
+   TYPE Patrick Hand for chalk titles and numbers + Nunito for reading
+   LAYOUT laptop: board left, shift card right; phone: tabs, board, card */
+:root{color-scheme:dark;--bg:#14201b;--slate:#23332d;--chalk:#f3efe6;--dim:#b7c4bd;--amber:#f2a900;--pink:#ff8fa3;--blue:#7fd1e8;--wood:#6b3f22;--ok:#7ee08a;--bad:#ff7a6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--chalk);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding-block:16px 26px;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:12px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px}
+h1{margin:0;font:400 clamp(30px,4.6vw,46px)/1.05 "Patrick Hand",cursive;color:var(--amber)}
+header p{margin:0;color:var(--dim);font-size:15px}
+.jar{font:400 22px/1 "Patrick Hand",cursive;background:#1b2a24;border:2px solid var(--amber);border-radius:999px;padding:8px 14px;white-space:nowrap}
+.jar b{color:var(--amber);font-weight:400}
+.ctx{margin:0;background:#1b2a24;border-left:4px solid var(--amber);border-radius:10px;padding:10px 14px;font-size:15px;color:var(--dim)}
+.ctx b{color:var(--chalk)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{font:400 19px/1 "Patrick Hand",cursive;background:transparent;color:var(--dim);border:2px dashed #4b5f56;border-radius:12px;padding:9px 12px;cursor:pointer;min-height:44px}
+.tab.on{color:var(--bg);background:var(--amber);border:2px solid var(--amber)}
+.tab.done::after{content:" ✓";color:var(--ok)}
+.tab.on.done::after{color:var(--bg)}
+.game{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+.board{background:var(--slate);border:12px solid var(--wood);border-radius:14px;box-shadow:inset 0 0 60px rgba(0,0,0,.35);padding:12px 14px;position:relative}
+.board h2{margin:0;font:400 26px/1.1 "Patrick Hand",cursive}
+.fig{position:relative;height:330px;margin-top:6px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.ticker{display:flex;flex-wrap:wrap;gap:6px 16px;font:400 20px/1.2 "Patrick Hand",cursive;color:var(--dim);min-height:26px}
+.ticker b{color:var(--amber);font-weight:400}
+.card{background:var(--chalk);color:#1b2a24;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;border:3px solid #0d1713}
+.card .k{font:400 20px/1 "Patrick Hand",cursive;color:#a16a00}
+.card h3{margin:0;font:400 30px/1.05 "Patrick Hand",cursive}
+.card p{margin:0}
+.goal{background:#fff;border:2px solid #1b2a24;border-radius:12px;padding:10px 12px}
+.goal b{display:block;font:400 19px/1.2 "Patrick Hand",cursive;color:#a16a00}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:400 21px/1 "Patrick Hand",cursive;border:3px solid #1b2a24;border-radius:12px;padding:11px 14px;cursor:pointer;background:var(--amber);color:#1b2a24;box-shadow:0 3px 0 #1b2a24;min-height:46px}
+.btn.ghost{background:#fff}
+.btn.on{background:#1b2a24;color:var(--amber)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #1b2a24}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.learn{background:#1b2a24;color:var(--chalk);border-radius:12px;padding:12px 14px;font-size:15px}
+.learn b{color:var(--amber)}
+.learn .big{display:block;font:400 22px/1.2 "Patrick Hand",cursive;color:var(--ok);margin-bottom:4px}
+.oops{color:#b02a1c;font-weight:800}
+.formula{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font:400 28px/1 "Patrick Hand",cursive}
+.slot{min-width:70px;min-height:48px;border:3px dashed #1b2a24;border-radius:10px;display:grid;place-items:center;background:#fff;cursor:pointer;font:inherit;font-size:23px;color:#1b2a24;padding:0 6px}
+.slot.filled{border-style:solid;background:#fdf0c9}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}
+.tile{font:400 22px/1 "Patrick Hand",cursive;border:2px solid #1b2a24;border-radius:10px;padding:10px 12px;background:#fff;color:#1b2a24;cursor:pointer;min-height:44px}
+.tile.sel{background:var(--amber)}
+.tile.used{opacity:.35}
+.sortcard{background:#fff;border:3px solid #1b2a24;border-radius:14px;padding:14px;font-size:17px;font-weight:700;box-shadow:0 4px 0 #1b2a24}
+.sortcard.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+label.sl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:800}
+label.sl b{font:400 24px/1 "Patrick Hand",cursive;color:#a16a00;white-space:nowrap}
+input[type=range]{width:100%;height:32px;accent-color:#c98a00}
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.meter{border-radius:12px;padding:8px 10px;background:#fff;border:2px solid #1b2a24;font-size:14px}
+.meter b{display:block;font:400 26px/1.1 "Patrick Hand",cursive}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badges span{font:400 18px/1.1 "Patrick Hand",cursive;padding:8px 10px;border-radius:999px;background:#e9e2d2;color:#6b5f48}
+.badges span.got{background:var(--ok);color:#10261d}
+.note{margin:0;font-size:13px;color:var(--dim)}
+.tie{background:#fdf0c9;border-radius:12px;padding:10px 12px;font-size:15px}
+.boom{position:fixed;inset:0;pointer-events:none;z-index:9}
+.boom i{position:absolute;top:-20px;font:400 26px/1 "Patrick Hand",cursive;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.boom{display:none}.sortcard.shake{animation:none}}
+@media(max-width:880px){.game{grid-template-columns:minmax(0,1fr)}.fig{height:270px}}
+@media(max-width:480px){.fig{height:230px}.formula{font-size:22px}.slot{min-width:56px;font-size:19px}}
+</style>
+
+<div class="wrap">
+  <header><div><h1 id="ttl"></h1><p id="sub"></p></div><span class="jar" id="jar">Tip jar <b>$0</b></span></header>
+  <p class="ctx" id="ctx"></p>
+  <nav class="tabs" id="tabs" aria-label="Training shifts"></nav>
+  <div class="game">
+    <section class="board" aria-label="Chalkboard"><h2 id="bt"></h2><div class="fig" id="fig"><svg id="svg" role="img" aria-label="Chalkboard picture for this shift"></svg></div><div class="ticker" id="tick"></div></section>
+    <section class="card" id="card" aria-live="polite"></section>
+  </div>
+  <p class="note" id="foot"></p>
+</div>
+
+<script>
+const GAME={id:"5.34",title:"Watch the Shape Change",
+ctx:"<b>The problem:</b> define the sampling distribution of p̂ and describe how its shape, center and spread change as n grows, when p = 0.1.",
+shifts:[
+{type:"sim",name:"n = 20",tag:"5.34",title:"Tiny samples (n = 20)",board:"Sample shares, n = 20, p = 10%",intro:"Each run takes 20 people, where the true share is 10%, and chalks the sample share.",model:{k:"prop",n:20,p:0.1},target:300,unitLabel:"sample",centerLabel:"p = 10%",steps:[10,100],label:"lumpy and right-skewed",
+ learn:"Expected successes = 20 × 0.1 = 2, under 10. The pile is <b>right-skewed</b>, piled near 0."},
+{type:"sim",name:"n = 100",tag:"5.34",title:"Medium samples (n = 100)",board:"Sample shares, n = 100",intro:"Now 100 per sample: 10 expected successes, right at the line.",model:{k:"prop",n:100,p:0.1},target:300,unitLabel:"sample",centerLabel:"p = 10%",steps:[10,100],label:"close to a bell",learn:"At n = 100 the success-failure rule just passes (10 and 90). Much more symmetric. SE = 0.03."},
+{type:"sim",name:"n = 1,000",tag:"5.34",title:"Big samples (n = 1,000)",board:"Sample shares, n = 1,000",intro:"Now 1,000 per sample.",model:{k:"prop",n:1000,p:0.1},target:300,unitLabel:"sample",centerLabel:"p = 10%",steps:[10,100],label:"tight bell centered on 10%",learn:"Smooth, symmetric and tight. SE = √(0.1 × 0.9 ÷ 1000) ≈ 0.0095."},
+{type:"sort",name:"Sum up",tag:"5.34",title:"What changes as n grows?",bins:["Happens","Doesn't happen"],intro:"Based on what you just saw.",
+ cards:[{t:"The center stays at 10%",a:0,s:"center stays",why:"p̂ is unbiased."},{t:"The spread shrinks, like 0.30 ÷ √n",a:0,s:"spread shrinks",why:"SE = √(0.09/n)."},{t:"The shape gets more symmetric",a:0,s:"more symmetric",why:"Skew fades once np ≥ 10."},{t:"The center moves toward 50%",a:1,s:"center → 50%",hint:"Did the piles slide sideways?",why:"Center stays at p."}],
+ learn:"The sampling distribution of p̂ is the pattern of sample shares across many samples of size n. As n grows: center stays at 0.10, spread shrinks, shape goes from right-skewed to bell (first at n = 100)."}
+],
+summary:"Sampling distribution = the distribution of p̂ across many same-size samples. As n grows: center 0.10, spread 0.30/√n shrinks, shape becomes normal (success-failure met at n = 100).",
+tie:"A share from 20 checks is lumpy and unreliable. From 1,000 checks it's a tight, trustworthy number."};
+{
+// ---------- math ----------
+const M={};
+M.lg=x=>{const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)};
+M.bcf=(a,b,x)=>{let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<1e-30)d=1e-30;d=1/d;let h=d;for(let m=1;m<=200;m++){let m2=2*m,aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-12)break}return h};
+M.ib=(x,a,b)=>{if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(M.lg(a+b)-M.lg(a)-M.lg(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*M.bcf(a,b,x)/a:1-bt*M.bcf(b,a,1-x)/b};
+M.gi=(a,x)=>{if(x<=0)return 0;if(x<a+1){let s=1/a,d=s,ap=a;for(let n=0;n<300;n++){ap++;d*=x/ap;s+=d;if(Math.abs(d)<Math.abs(s)*1e-14)break}return s*Math.exp(-x+a*Math.log(x)-M.lg(a))}let b=x+1-a,c=1e300,d=1/b,h=d;for(let i=1;i<300;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<1e-14)break}return 1-Math.exp(-x+a*Math.log(x)-M.lg(a))*h};
+M.erf=x=>Math.sign(x)*M.gi(.5,x*x);M.pnorm=z=>.5*(1+M.erf(z/Math.SQRT2));
+M.pt=(t,df)=>{const x=df/(df+t*t),p=.5*M.ib(x,df/2,.5);return t>0?1-p:p};
+M.pchisq=(x,df)=>M.gi(df/2,x/2);
+M.pf=(f,d1,d2)=>M.ib(d1*f/(d1*f+d2),d1/2,d2/2);
+M.inv=(F,p,lo,hi)=>{for(let i=0;i<100;i++){const m=(lo+hi)/2;F(m)<p?lo=m:hi=m}return(lo+hi)/2};
+M.qnorm=p=>M.inv(M.pnorm,p,-10,10);M.qt=(p,df)=>M.inv(z=>M.pt(z,df),p,-60,60);
+M.dnorm=z=>Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);
+M.dt=(t,df)=>Math.exp(M.lg((df+1)/2)-M.lg(df/2))/Math.sqrt(df*Math.PI)*Math.pow(1+t*t/df,-(df+1)/2);
+M.dchisq=(x,k)=>x<=0?0:Math.exp((k/2-1)*Math.log(x)-x/2-k/2*Math.log(2)-M.lg(k/2));
+M.df=(x,a,b)=>x<=0?0:Math.exp(.5*(a*Math.log(a*x)+b*Math.log(b)-(a+b)*Math.log(a*x+b))-Math.log(x)-(M.lg(a/2)+M.lg(b/2)-M.lg((a+b)/2)));
+const {sqrt,abs,min,max,round,pow,log,exp}=Math;
+const env=Object.assign({sqrt,abs,min,max,round,pow,log,exp},M);
+const ev=(src,vars)=>{try{return Function(...Object.keys(env),...Object.keys(vars||{}),'return ('+src+')')(...Object.values(env),...Object.values(vars||{}))}catch(e){console.error(src,e);return NaN}};
+const fmt=(v,f)=>{if(typeof v!=='number'||!isFinite(v))return String(v);if(!f)return (+v.toPrecision(4)).toString();const m=f.match(/^(\d+)(%?)$/);if(m)return m[2]?(v*100).toFixed(+m[1])+'%':v.toFixed(+m[1]);if(f==='p')return v<.0001?'< 0.0001':v.toFixed(4);return v.toString()};
+// ---------- state ----------
+const $=id=>document.getElementById(id),svg=$('svg'),fig=$('fig'),card=$('card');
+let S={i:0,done:GAME.shifts.map(()=>false)},B={kind:'none'},anim=0;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function draw(){const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;svg.innerHTML='<style>.ch{font-family:"Patrick Hand",cursive}</style>'+(BOARDS[B.kind]||(()=>''))(W,H)}
+new ResizeObserver(draw).observe(fig);
+function tick(html){$('tick').innerHTML=html||''}
+// ---------- boards ----------
+const BOARDS={
+ none:(W,H)=>`<text x="${W/2}" y="${H/2}" class="ch" fill="#b7c4bd" text-anchor="middle" font-size="24">${esc(B.msg||'')}</text>`,
+ big:(W,H)=>{const lines=B.lines||[];let s='',y=Math.max(40,H/2-(lines.length-1)*24);lines.forEach((l,i)=>{s+=`<text x="${W/2}" y="${y+i*48}" class="ch" fill="${l.c||'#f3efe6'}" text-anchor="middle" font-size="${l.s||30}">${esc(l.t)}</text>`});return s},
+ pile:(W,H)=>{const L=10,R=10,T=28,Bt=56,lo=B.lo,hi=B.hi,nb=max(18,min(46,Math.floor(W/16))),bw=(hi-lo)/nb,c=new Array(nb).fill(0);B.data.forEach(v=>{const b=Math.floor((v-lo)/bw);if(b>=0&&b<nb)c[b]++});const mx=max(10,...c),X=v=>L+(v-lo)/(hi-lo)*(W-L-R),pw=(W-L-R)/nb,base=H-Bt;let s='';
+  if(B.band!=null){const x0=X(B.center-B.band),x1=X(B.center+B.band);s+=`<rect x="${x0}" y="${T}" width="${x1-x0}" height="${base-T}" fill="#7fd1e8" opacity=".14"/><line x1="${x0}" x2="${x0}" y1="${T}" y2="${base}" stroke="#7fd1e8" stroke-width="2" stroke-dasharray="6 5"/><line x1="${x1}" x2="${x1}" y1="${T}" y2="${base}" stroke="#7fd1e8" stroke-width="2" stroke-dasharray="6 5"/><text x="${(x0+x1)/2}" y="${T-8}" class="ch" font-size="18" fill="#7fd1e8" text-anchor="middle">${esc(B.bandLabel||'your band')}</text>`}
+  c.forEach((k,i)=>{if(!k)return;const h=(base-T-6)*k/mx;s+=`<path d="M${(L+i*pw+2).toFixed(1)} ${base}v${(-h).toFixed(1)}h${(pw-4).toFixed(1)}v${h.toFixed(1)}" fill="rgba(243,239,230,.14)" stroke="#f3efe6" stroke-width="2"/>`});
+  s+=`<line x1="${L}" x2="${W-R}" y1="${base}" y2="${base}" stroke="#f3efe6" stroke-width="2"/>`;
+  const span=hi-lo,raw=span/(W<520?4:7),mag=pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].map(m=>m*mag).find(x=>x>=raw);
+  for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st){const x=X(v);if(x<L+14||x>W-R-14)continue;s+=`<text x="${x}" y="${base+20}" class="ch" fill="#b7c4bd" text-anchor="middle" font-size="16">${esc(B.axis?B.axis(v):fmt(v))}</text>`}
+  if(B.center!=null&&!B.hideCenter){const x=X(B.center);s+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${base}" stroke="#f2a900" stroke-width="2" stroke-dasharray="2 6"/>${B.band==null?`<text x="${x}" y="${T-8}" class="ch" font-size="18" fill="#f2a900" text-anchor="middle">${esc(B.centerLabel||'')}</text>`:''}`}
+  if(B.brackets)B.brackets.forEach((b,i)=>{const x0=X(B.center-b.w),x1=X(B.center+b.w),y=base+34+i*0;s+=`<path d="M${x0} ${y-6}V${y}H${x1}V${y-6}" fill="none" stroke="${b.c}" stroke-width="2.5"/><text x="${x1+6}" y="${y+4}" class="ch" fill="${b.c}" font-size="16">${esc(b.t)}</text>`});
+  if(!B.data.length)s+=`<text x="${W/2}" y="${base/2}" class="ch" fill="#b7c4bd" text-anchor="middle" font-size="22">${esc(B.empty||'Nothing chalked yet.')}</text>`;
+  if(B.label)s+=`<text x="${W/2}" y="${H-4}" class="ch" fill="#7ee08a" text-anchor="middle" font-size="20">${esc(B.label)}</text>`;
+  return s},
+ curve:(W,H)=>{const d=B.dist,L=14,R=14,T=24,Bt=52,base=H-Bt;let lo,hi,pdf,cdf;
+  if(d.k==='norm'){lo=-4;hi=4;pdf=M.dnorm;cdf=M.pnorm}else if(d.k==='t'){lo=-4.5;hi=4.5;pdf=x=>M.dt(x,d.df);cdf=x=>M.pt(x,d.df)}else if(d.k==='chi2'){lo=0;hi=max(d.df*3+10,(B.cut||0)*1.15);pdf=x=>M.dchisq(x,d.df);cdf=x=>M.pchisq(x,d.df)}else{lo=0;hi=max(6,(B.cut||0)*1.2);pdf=x=>M.df(x,d.df1,d.df2);cdf=x=>M.pf(x,d.df1,d.df2)}
+  if(d.k==='norm'||d.k==='t'){const c=abs(B.cut||0);if(c>3.8){hi=c+1;lo=-hi}}
+  B.range=[lo,hi];const N=160,xs=[...Array(N+1)].map((_,i)=>lo+(hi-lo)*i/N),ys=xs.map(pdf),mx=max(...ys.filter(isFinite))*1.08,X=v=>L+(v-lo)/(hi-lo)*(W-L-R),Y=y=>base-(base-T)*min(y,mx)/mx;
+  const area=(a,b)=>{let p=`M${X(a)} ${base}`;for(let i=0;i<=60;i++){const x=a+(b-a)*i/60;p+=`L${X(x).toFixed(1)} ${Y(pdf(x)).toFixed(1)}`}return p+`L${X(b)} ${base}Z`};
+  let s='';const cut=B.cut,mode=B.mode;
+  if(cut!=null&&mode){const c=abs(cut);if(mode==='upper')s+=`<path d="${area(max(lo,cut),hi)}" fill="#ff8fa3" opacity=".55"/>`;if(mode==='lower')s+=`<path d="${area(lo,min(hi,cut))}" fill="#ff8fa3" opacity=".55"/>`;if(mode==='two'){s+=`<path d="${area(max(lo,c),hi)}" fill="#ff8fa3" opacity=".55"/>`;if(lo<0)s+=`<path d="${area(lo,-c)}" fill="#ff8fa3" opacity=".55"/>`}}
+  s+=`<path d="${xs.map((x,i)=>(i?'L':'M')+X(x).toFixed(1)+' '+Y(ys[i]).toFixed(1)).join('')}" fill="none" stroke="#f3efe6" stroke-width="3"/><line x1="${L}" x2="${W-R}" y1="${base}" y2="${base}" stroke="#f3efe6" stroke-width="2"/>`;
+  const span=hi-lo,raw=span/(W<520?5:9),mag=pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].map(m=>m*mag).find(x=>x>=raw);
+  for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st){const x=X(v);if(x<L+10||x>W-R-10)continue;s+=`<text x="${x}" y="${base+20}" class="ch" fill="#b7c4bd" text-anchor="middle" font-size="16">${fmt(+v.toFixed(6))}</text>`}
+  if(cut!=null){const x=X(min(hi,max(lo,cut)));s+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${base}" stroke="#f2a900" stroke-width="3"/><text x="${x}" y="${T-6}" class="ch" font-size="18" fill="#f2a900" text-anchor="middle">${esc(B.cutLabel||'')} ${fmt(cut,'2')}</text>`;if(mode==='two'&&lo<0){const x2=X(-abs(cut));s+=`<line x1="${x2}" x2="${x2}" y1="${T}" y2="${base}" stroke="#f2a900" stroke-width="2" stroke-dasharray="4 5"/>`}}
+  if(B.label)s+=`<text x="${W/2}" y="${H-4}" class="ch" fill="#7ee08a" text-anchor="middle" font-size="20">${esc(B.label)}</text>`;
+  return s},
+ line:(W,H)=>{const L=24,R=24,lo=B.min,hi=B.max,X=v=>L+(min(hi,max(lo,v))-lo)/(hi-lo)*(W-L-R),y=H*.55;let s=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#f3efe6" stroke-width="3"/>`;
+  const span=hi-lo,raw=span/(W<520?4:7),mag=pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].map(m=>m*mag).find(x=>x>=raw);
+  for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st){const x=X(v);s+=`<line x1="${x}" x2="${x}" y1="${y-6}" y2="${y+6}" stroke="#f3efe6" stroke-width="2"/><text x="${x}" y="${y+28}" class="ch" fill="#b7c4bd" text-anchor="middle" font-size="16">${esc(B.axis?B.axis(v):fmt(+v.toFixed(6)))}</text>`}
+  if(B.lo!=null&&B.hi!=null){const a=X(B.lo),b=X(B.hi);s+=`<rect x="${a}" y="${y-22}" width="${max(2,b-a)}" height="44" rx="10" fill="#7fd1e8" opacity=".22"/><line x1="${a}" x2="${b}" y1="${y}" y2="${y}" stroke="#7fd1e8" stroke-width="8" stroke-linecap="round"/><text x="${a}" y="${y-30}" class="ch" font-size="18" fill="#7fd1e8" text-anchor="middle">${esc(B.axis?B.axis(B.lo):fmt(B.lo))}</text><text x="${b}" y="${y-30}" class="ch" font-size="18" fill="#7fd1e8" text-anchor="middle">${esc(B.axis?B.axis(B.hi):fmt(B.hi))}</text>`}
+  (B.marks||[]).forEach((m,i)=>{const x=X(m.v),yy=y+56+(i%2)*26;s+=`<circle cx="${x}" cy="${y}" r="7" fill="${m.c||'#f2a900'}"/><line x1="${x}" x2="${x}" y1="${y+8}" y2="${yy-16}" stroke="${m.c||'#f2a900'}" stroke-width="1.5"/><text x="${x}" y="${yy}" class="ch" font-size="18" fill="${m.c||'#f2a900'}" text-anchor="middle">${esc(m.t)}</text>`});
+  if(B.label)s+=`<text x="${W/2}" y="${36}" class="ch" fill="#7ee08a" text-anchor="middle" font-size="22">${esc(B.label)}</text>`;
+  return s},
+ bins:(W,H)=>{const bins=B.bins,n=bins.length,cw=(W-20)/n;let s='';bins.forEach((b,i)=>{const x=10+i*cw;s+=`<rect x="${x+4}" y="8" width="${cw-8}" height="${H-16}" rx="12" fill="rgba(243,239,230,.05)" stroke="#f3efe6" stroke-width="2" stroke-dasharray="6 6"/><text x="${x+cw/2}" y="38" class="ch" fill="#f2a900" text-anchor="middle" font-size="24">${esc(b)}</text>`;(B.placed[i]||[]).forEach((t,k)=>{s+=`<text x="${x+cw/2}" y="${72+k*26}" class="ch" fill="#f3efe6" text-anchor="middle" font-size="18">✓ ${esc(t.length>(cw/9)?t.slice(0,Math.floor(cw/9))+'…':t)}</text>`})});return s},
+ bars:(W,H)=>{const it=B.items,L=12,R=12,T=34,base=H-44,mx=max(...it.map(o=>o.v))*1.15||1,cw=(W-L-R)/it.length;let s='';it.forEach((o,i)=>{const h=(base-T)*o.v/mx,x=L+i*cw+cw*.18,w=cw*.64;s+=`<path d="M${x} ${base}v${-h}h${w}v${h}" fill="${o.c||'rgba(243,239,230,.16)'}" stroke="#f3efe6" stroke-width="2"/><text x="${x+w/2}" y="${base-h-8}" class="ch" font-size="18" fill="#f2a900" text-anchor="middle">${esc(o.vt!=null?o.vt:fmt(o.v))}</text><text x="${x+w/2}" y="${base+22}" class="ch" fill="#b7c4bd" text-anchor="middle" font-size="16">${esc(o.t)}</text>`});s+=`<line x1="${L}" x2="${W-R}" y1="${base}" y2="${base}" stroke="#f3efe6" stroke-width="2"/>`;if(B.label)s+=`<text x="${W/2}" y="22" class="ch" fill="#7ee08a" text-anchor="middle" font-size="20">${esc(B.label)}</text>`;return s}
+};
+// ---------- simulation ----------
+function draw1(m){if(m.k==='prop'){let k=0;for(let j=0;j<m.n;j++)if(Math.random()<m.p)k++;return k/m.n}if(m.k==='mean'){let s=0;for(let j=0;j<m.n;j++)s+=m.mu+m.sd*gauss();return s/m.n}if(m.k==='diff'){let a=0,b=0;for(let j=0;j<m.n1;j++)a+=gauss();for(let j=0;j<m.n2;j++)b+=gauss();return(m.mu1-m.mu2)+m.sd1*a/m.n1+m.sd2*b/m.n2}return 0}
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function simRun(m,count,then){cancelAnimationFrame(anim);let left=count;const per=max(1,Math.ceil(count/40));const step=()=>{for(let i=0;i<per&&left>0;i++,left--){const v=draw1(m);B.data.push(v);B.last=v}draw();if(B.onTick)B.onTick();if(left>0)anim=requestAnimationFrame(step);else then&&then()};step()}
+function modelSE(m){return m.k==='prop'?sqrt(m.p*(1-m.p)/m.n):m.k==='mean'?m.sd/sqrt(m.n):sqrt(m.sd1**2/m.n1+m.sd2**2/m.n2)}
+function modelCenter(m){return m.k==='prop'?m.p:m.k==='mean'?m.mu:m.mu1-m.mu2}
+function pileFor(m,extra){const c=modelCenter(m),w=4.4*(extra||modelSE(m));B={kind:'pile',data:[],lo:m.k==='prop'?max(0,c-w):c-w,hi:m.k==='prop'?min(1,c+w):c+w,center:c,axis:m.k==='prop'?(v=>Math.round(v*1000)/10+'%'):null};}
+// ---------- shell ----------
+function tabs(){$('tabs').innerHTML=GAME.shifts.map((s,i)=>`<button class="tab${i===S.i?' on':''}${S.done[i]?' done':''}" data-i="${i}">Shift ${i+1} · ${esc(s.name)}</button>`).join('');$('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(+b.dataset.i))}
+function go(i){cancelAnimationFrame(anim);S.i=i;tabs();const sh=GAME.shifts[i];$('bt').textContent=typeof sh.board==='string'?sh.board:(sh.bt||sh.title);tick('');B={kind:'none',msg:''};(TYPES[sh.type])(sh,i);draw()}
+function win(i){if(S.done[i])return;S.done[i]=true;tabs();const n=S.done.filter(Boolean).length;$('jar').innerHTML='Tip jar <b>$'+n*25+'</b>';const d=document.createElement('div');d.className='boom';d.innerHTML=[...Array(26)].map((_,k)=>`<i style="left:${Math.random()*100}%;color:${['#f2a900','#ff8fa3','#7fd1e8','#7ee08a'][k%4]};animation-delay:${Math.random()*.5}s">${['★','$','✦','✓'][k%4]}</i>`).join('');document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
+function head(sh,i){return `<span class="k">Shift ${i+1} of ${GAME.shifts.length}${sh.tag?' · '+esc(sh.tag):''}</span><h3>${esc(sh.title)}</h3>${sh.intro?`<p>${sh.intro}</p>`:''}`}
+function learnBox(sh,i,extra){const last=i===GAME.shifts.length-1;return `<div class="learn"><span class="big">${sh.win||'Shift cleared!'}</span>${sh.learn||''}${extra||''}</div>${last?finale():`<button class="btn" data-next="${i+1}">On to Shift ${i+2} · ${esc(GAME.shifts[i+1].name)} ▶</button>`}`}
+function finale(){return `<div class="learn"><span class="big">${S.done.every(Boolean)?'All shifts cleared!':'Last shift cleared'}</span>${GAME.summary||''}</div>${GAME.tie?`<div class="tie"><b>At Next Door:</b> ${GAME.tie}</div>`:''}`}
+function bindNext(){card.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>go(+b.dataset.next))}
+function goal(t){return `<div class="goal"><b>Goal</b>${t}</div>`}
+const TYPES={
+ // sort cards into bins
+ sort(sh,i){let k=0,bad=null,shake=false;B={kind:'bins',bins:sh.bins,placed:sh.bins.map(()=>[])};
+  const paint=()=>{const c=sh.cards[k];draw();
+   card.innerHTML=head(sh,i)+(k<sh.cards.length?`${goal(sh.goal||'Sort every card into the right bin.')}
+    <div class="sortcard${shake?' shake':''}"><span style="font:400 17px 'Patrick Hand',cursive;color:#a16a00">Card ${k+1} of ${sh.cards.length}</span><br>${c.t}</div>
+    <div class="bins">${sh.bins.map((b,j)=>`<button class="btn ghost" data-b="${j}">${esc(b)}</button>`).join('')}</div>
+    ${bad!=null?`<p class="oops">Not that bin. ${c.hint||''}</p>`:''}`:learnBox(sh,i));
+   shake=false;card.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const j=+b.dataset.b;if(j===c.a){B.placed[j].push(c.s||c.t.replace(/<[^>]+>/g,''));k++;bad=null;tick(`<span>Last card: <b>${esc(sh.bins[j])}</b>. ${c.why||''}</span>`);if(k>=sh.cards.length)win(i)}else{bad=j;shake=true}paint()});bindNext()};
+  paint()},
+ // build formula from tiles
+ tiles(sh,i){let slots=sh.slots.map(()=>null),sel=null,msg='',solved=false;
+  const filled=()=>sh.parts.map(p=>typeof p==='number'?(slots[p]||'□'):p).join(' ');
+  const paint=()=>{const full=slots.every(Boolean),ans=sh.answers||[sh.answer];solved=solved||(full&&ans.some(a=>a.every((x,j)=>x===slots[j])));
+   B={kind:'big',lines:[{t:filled(),s:28,c:'#f3efe6'}].concat(solved?(sh.result||[]).map(r=>({t:r,c:'#7ee08a',s:34})):[{t:full?'Hmm, check your tiles.':'Fill the slots on the right',c:full?'#ff8fa3':'#b7c4bd',s:22}])};draw();
+   card.innerHTML=head(sh,i)+goal(sh.goal||'Drop the right numbers into the formula. Tap a tile, then a slot.')+
+   `<div class="formula">${sh.parts.map(p=>typeof p==='number'?`<button class="slot${slots[p]?' filled':''}" data-s="${p}" aria-label="${esc(sh.slots[p])}">${esc(slots[p]||sh.slots[p])}</button>`:`<span>${esc(p)}</span>`).join('')}</div>
+   <div class="tiles">${sh.tiles.map(t=>`<button class="tile${sel===t?' sel':''}${slots.includes(t)?' used':''}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+   ${msg?`<p class="oops">${msg}</p>`:''}${solved?learnBox(sh,i):`<div class="row"><button class="btn ghost" id="clr">Clear</button></div>`}`;
+   card.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{sel=b.dataset.t;msg='';paint()});
+   card.querySelectorAll('.slot').forEach(b=>b.onclick=()=>{if(!sel||solved)return;const j=+b.dataset.s,tr=sh.traps&&sh.traps[sel];if(tr&&(tr.slot==null||tr.slot===j)){msg=tr.msg;sel=null;paint();return}slots[j]=sel;sel=null;paint()});
+   const c=$('clr');if(c)c.onclick=()=>{slots=slots.map(()=>null);msg='';paint()};if(solved)win(i);bindNext()};
+  paint()},
+ // run simulations to build a pile
+ sim(sh,i){pileFor(sh.model);B.centerLabel=sh.centerLabel||'';B.empty=sh.empty||'Run some samples on the right.';
+  const lab=sh.unitLabel||'sample';
+  const paint=()=>{const n=B.data.length,got=n>=sh.target;
+   if(got&&sh.brackets){const e=modelSE(sh.model);B.brackets=[{w:2*e,c:'#f2a900',t:'±2 SE'}]}if(got&&sh.label)B.label=sh.label;draw();
+   card.innerHTML=head(sh,i)+goal(`${sh.goal||'Run the samples and watch the pile form.'} (${min(n,sh.target)}/${sh.target})`)+
+   `<div class="row">${(sh.steps||[1,10,100]).map(k=>`<button class="btn${k===max(...(sh.steps||[1,10,100]))?'':' ghost'}" data-r="${k}">+${k} ${k===1?lab:lab+'s'}</button>`).join('')}</div>${got?learnBox(sh,i):''}`;
+   card.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>simRun(sh.model,+b.dataset.r,paint));if(got)win(i);bindNext()};
+  B.onTick=()=>{const n=B.data.length,m=n?B.data.reduce((a,b)=>a+b,0)/n:0,sd=n>2?sqrt(B.data.reduce((a,v)=>a+(v-m)**2,0)/(n-1)):0;tick(`<span>${esc(lab)}s <b>${n}</b></span>${B.last!=null?`<span>Last <b>${B.axis?B.axis(B.last):fmt(B.last,'3')}</b></span>`:''}${n>2?`<span>Spread <b>${B.axis?(sd*100).toFixed(2)+' pts':fmt(sd,'3')}</b></span>`:''}`)};
+  paint()},
+ // predict a band, then simulate
+ band(sh,i){pileFor(sh.model);B.band=sh.init;B.bandLabel='';let locked=false,res=null;
+  const paint=()=>{B.bandLabel='your band ±'+fmt(B.band*(sh.scale||1),sh.bf||'2')+(sh.unit||'');draw();
+   card.innerHTML=head(sh,i)+goal(sh.goal||'Set your band, then run the samples to see how many land inside.')+
+   `<div><label class="sl" for="bd">${esc(sh.sliderLabel||'Your band')} <b id="bdl">±${fmt(B.band*(sh.scale||1),sh.bf||'2')}${esc(sh.unit||'')}</b></label><input id="bd" type="range" min="${sh.min}" max="${sh.max}" step="${sh.step}" value="${B.band}" ${locked?'disabled':''}></div>
+   <div class="row"><button class="btn" id="lk" ${locked?'disabled':''}>Lock it in and run ${sh.runs}</button>${res&&!res.hit?'<button class="btn ghost" id="rt">Try again</button>':''}</div>
+   ${res?`<div class="goal"><b>${res.hit?'Nailed it!':'Not quite'}</b>${res.rate}% landed inside your band. ${res.hit?'':res.rate<sh.need?'Too narrow.':'Wider than you need. Tighten it.'}</div>${res.hit?learnBox(sh,i):''}`:''}`;
+   const sl=$('bd');sl.oninput=e=>{B.band=+e.target.value;$('bdl').textContent='±'+fmt(B.band*(sh.scale||1),sh.bf||'2')+(sh.unit||'');B.bandLabel='your band ±'+fmt(B.band*(sh.scale||1),sh.bf||'2')+(sh.unit||'');draw()};
+   $('lk').onclick=()=>{locked=true;B.data=[];paint();simRun(sh.model,sh.runs,()=>{const inn=B.data.filter(v=>abs(v-B.center)<=B.band).length;const rate=Math.round(inn/B.data.length*100);res={rate,hit:rate>=sh.need&&B.band<=sh.maxOk};if(res.hit)win(i);paint()})};
+   const rt=$('rt');if(rt)rt.onclick=()=>{locked=false;res=null;B.data=[];paint()};bindNext()};
+  paint()},
+ // shade a tail area on a distribution
+ tail(sh,i){B={kind:'curve',dist:sh.dist,cut:sh.start!=null?sh.start:0,mode:null,cutLabel:sh.cutLabel||''};
+  const p=()=>{const d=sh.dist,c=B.cut,F=d.k==='norm'?M.pnorm:d.k==='t'?(x=>M.pt(x,d.df)):d.k==='chi2'?(x=>M.pchisq(x,d.df)):(x=>M.pf(x,d.df1,d.df2));if(!B.mode)return null;if(B.mode==='upper')return 1-F(c);if(B.mode==='lower')return F(c);return 2*(1-F(abs(c)))};
+  const paint=()=>{const pv=p(),ok=abs(B.cut-sh.stat)<=(sh.tol||.05)&&B.mode===sh.tails;draw();
+   tick(`<span>Cutoff <b>${fmt(B.cut,'2')}</b></span>${pv!=null?`<span>Shaded area <b>${fmt(pv,'p')}</b></span>`:''}`);
+   card.innerHTML=head(sh,i)+goal(sh.goal||`Slide the cutoff to your test statistic, then shade the right tail(s). The shaded area is the p-value.`)+
+   `<div><label class="sl" for="ct">${esc(sh.sliderLabel||'Cutoff')} <b id="ctl">${fmt(B.cut,'2')}</b></label><input id="ct" type="range" min="${sh.min}" max="${sh.max}" step="${sh.step||.01}" value="${B.cut}" ${ok?'disabled':''}></div>
+   <div class="row">${(sh.modes||['lower','two','upper']).map(m=>`<button class="btn ghost${B.mode===m?' on':''}" data-m="${m}" ${ok?'disabled':''}>${{lower:'◀ Left tail',upper:'Right tail ▶',two:'◀ Both tails ▶'}[m]}</button>`).join('')}</div>
+   ${ok?learnBox(sh,i,sh.showP!==false?`<br>p-value ≈ <b>${fmt(pv,'p')}</b>.`:''):(B.mode&&B.mode!==sh.tails&&abs(B.cut-sh.stat)<=(sh.tol||.05)?`<p class="oops">${sh.tailHint||'Check which tail(s) the alternative hypothesis points to.'}</p>`:'')}`;
+   $('ct').oninput=e=>{B.cut=+e.target.value;$('ctl').textContent=fmt(B.cut,'2');const pv2=p();tick(`<span>Cutoff <b>${fmt(B.cut,'2')}</b></span>${pv2!=null?`<span>Shaded area <b>${fmt(pv2,'p')}</b></span>`:''}`);draw();if(abs(B.cut-sh.stat)<=(sh.tol||.05)&&B.mode===sh.tails)paint()};
+   card.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{B.mode=b.dataset.m;paint()});if(ok)win(i);bindNext()};
+  paint()},
+ // sliders + live outputs + goals
+ slide(sh,i){const V={};sh.sliders.forEach(s=>V[s.id]=s.init);const got=sh.goals.map(()=>false);let once=false;
+  const vars=()=>{const o=Object.assign({},sh.consts||{},V);(sh.derive||[]).forEach(d=>o[d.id]=ev(d.f,o));return o};
+  const paint=(full)=>{const o=vars();sh.goals.forEach((g,j)=>{if(!got[j]&&ev(g.f,o))got[j]=true});
+   const bd=sh.board;if(bd){if(bd.kind==='line'){B={kind:'line',min:bd.min,max:bd.max,lo:bd.lo?ev(bd.lo,o):null,hi:bd.hi?ev(bd.hi,o):null,marks:(bd.marks||[]).map(m=>({v:typeof m.v==='string'?ev(m.v,o):m.v,t:m.t,c:m.c})),axis:bd.pct?(v=>Math.round(v*1000)/10+'%'):null}}
+    else if(bd.kind==='curve'){B={kind:'curve',dist:bd.dist.k?{k:bd.dist.k,df:bd.dist.df!=null?ev(String(bd.dist.df),o):undefined,df1:bd.dist.df1,df2:bd.dist.df2}:bd.dist,cut:ev(bd.cut,o),mode:bd.mode,cutLabel:bd.cutLabel||''}}
+    else if(bd.kind==='bars'){B={kind:'bars',items:bd.items.map(it=>({t:it.t,v:ev(it.v,o),vt:it.vt?fmt(ev(it.v,o),it.vt):null,c:it.c}))}}
+    else if(bd.kind==='big'){B={kind:'big',lines:bd.lines.map(l=>({t:l.t.replace(/\{([^}]+)\}/g,(_,e)=>{const[a,f]=e.split('|');return fmt(ev(a,o),f)}),c:l.c,s:l.s}))}}}
+   draw();const all=got.every(Boolean);if(all&&!once){once=true;win(i)}
+   if(!full){sh.outs.forEach((m,j)=>{const el=$('o'+j);if(el)el.textContent=fmt(ev(m.f,o),m.fmt)});sh.sliders.forEach(s=>{const el=$('l_'+s.id);if(el)el.textContent=fmt(V[s.id],s.fmt)+(s.unit||'')});const bg=$('bdg');if(bg)bg.innerHTML=sh.goals.map((g,j)=>`<span class="${got[j]?'got':''}">${esc(g.t)}${got[j]?' ✓':''}</span>`).join('');if(all&&!$('lb'))paint(true);return}
+   card.innerHTML=head(sh,i)+goal(sh.goal||'Move the sliders until every badge lights up.')+
+   sh.sliders.map(s=>`<div><label class="sl" for="s_${s.id}">${esc(s.label)} <b id="l_${s.id}">${fmt(V[s.id],s.fmt)}${esc(s.unit||'')}</b></label><input id="s_${s.id}" type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${V[s.id]}"></div>`).join('')+
+   `<div class="meters">${sh.outs.map((m,j)=>`<div class="meter">${esc(m.t)}<b id="o${j}">${fmt(ev(m.f,o),m.fmt)}</b></div>`).join('')}</div>
+   <div class="badges" id="bdg">${sh.goals.map((g,j)=>`<span class="${got[j]?'got':''}">${esc(g.t)}${got[j]?' ✓':''}</span>`).join('')}</div>${all?`<div id="lb">${learnBox(sh,i)}</div>`:''}`;
+   sh.sliders.forEach(s=>{$('s_'+s.id).oninput=e=>{V[s.id]=+e.target.value;paint(false)}});bindNext()};
+  paint(true)}
+};
+function start(){$('ttl').textContent=GAME.title;$('sub').textContent=GAME.sub||('Problem '+GAME.id+' · 902 chalkboard games');$('ctx').innerHTML=GAME.ctx;$('foot').textContent=GAME.foot||'Practice game for OpenIntro Statistics problem '+GAME.id+'. Numbers come from the textbook problem.';tabs();go(0)}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start();
+}
+</script>
