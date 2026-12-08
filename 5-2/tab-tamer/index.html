@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#181328">
+<title>Tab Tamer · 5.2</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#181328;--panel:#28203a;--line:#625174;--text:#fff7e9;--muted:#ddd0e7;--gold:#ffdb94;--mint:#9df2d4;--pink:#ff9daf;--blue:#b9b7ff}
+body{margin:0;color:var(--text);font:1rem/1.42 system-ui,sans-serif;background:radial-gradient(ellipse at 1% 0%,#482752 0%,transparent 50%),radial-gradient(ellipse at 88% 54%,#1d4248 0%,transparent 55%),var(--ink)}
+h1,h2,p{margin:0} h1{font-size:clamp(2rem,6vw,3.4rem);letter-spacing:-.055em;line-height:.95;color:var(--gold)} h2{font-size:1rem}
+main{max-width:60rem;margin:auto;padding:clamp(.7rem,2vw,1.2rem);display:grid;gap:.75rem}
+header{display:flex;justify-content:space-between;align-items:start;gap:.75rem}
+header p{margin-top:.45rem;color:var(--muted)} .eyebrow{font-size:.875rem;text-transform:uppercase;font-weight:800;letter-spacing:.12em;color:var(--mint);margin-bottom:.4rem}
+.pill{border:1px solid var(--line);border-radius:99px;padding:.35rem .65rem;white-space:nowrap;font-weight:700;background:var(--panel);font-size:.875rem}
+.zone,.meter,.results,.register{border:1px solid var(--line);border-radius:.85rem;background:var(--panel);padding:.7rem}
+.mission{display:flex;gap:.6rem;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.mission p{color:var(--muted);font-size:.925rem}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}.meter{min-width:0}
+.line{display:flex;align-items:baseline;gap:.7rem;justify-content:space-between;flex-wrap:wrap}
+.line output{font-size:1.45rem;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}.meter:nth-child(2) output{color:var(--mint)}
+.target{color:var(--muted);font-size:.875rem}
+.rail{height:.52rem;position:relative;background:#0e0a17;border-radius:99px;margin:.4rem 0 .35rem;box-shadow:inset 0 0 0 1px #867695}
+.band,.mark{position:absolute}.band{top:0;bottom:0;background:var(--blue);opacity:.48;border-radius:99px}.mark{width:.66rem;height:.66rem;background:white;border:2px solid #332444;border-radius:50%;top:50%;transform:translate(-50%,-50%);transition:left .23s}
+.board{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}.zone{min-width:0}
+.zonehead{display:flex;justify-content:space-between;align-items:baseline;gap:.4rem;flex-wrap:wrap;margin-bottom:.5rem}
+.zonehead span{color:var(--muted);font-size:.875rem}
+.tickets{display:grid;grid-template-columns:1fr 1fr;gap:.38rem;align-content:start}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:#3a2f4e;border-radius:.55rem;min-height:2.6rem}
+button:hover:not(:disabled){background:#4d3e66}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{cursor:default;opacity:.55}
+.ticket{display:flex;justify-content:space-between;align-items:center;gap:.25rem;text-align:left;padding:.3rem .43rem;min-height:2.65rem}
+.ticket b{color:var(--gold);font-size:1.03rem}
+.ticket small{color:var(--muted);font-size:.875rem}
+.ticket .yes{color:var(--mint)}
+.ticket.locked{background:#201a2e;border-style:dashed}
+.ticket.held{border-color:#74ac9b;background:#23403c}
+.ticket.empty{border-style:dashed;color:var(--muted);font-size:.875rem;justify-content:center}
+.ticket[data-moved]{animation:pop .26s ease-out}
+@keyframes pop{from{transform:scale(.93);opacity:.6}to{transform:scale(1);opacity:1}}
+.register{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+.register p{color:var(--muted);font-size:.925rem;flex:1 1 14rem}
+.primary,.secondary{padding:.45rem .7rem;font-weight:800}.primary{background:var(--gold);color:#19142a;border-color:var(--gold)}.primary:hover:not(:disabled){background:#ffeab7}
+.actions{display:flex;gap:.4rem}
+.results{min-height:3.45rem}.results p{font-size:.89rem;color:var(--muted)} .results b{color:var(--mint)} .results[data-state="miss"] b{color:var(--pink)}
+[hidden]{display:none!important}
+@media(max-width:515px){.board{grid-template-columns:1fr}.meter .line{gap:.15rem}.pill{font-size:.75rem;padding:.25rem .45rem}.actions{width:100%}.actions button{flex:1}.tickets{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="eyebrow">5.2 · The Numbers Behind the Bar</div><h1>Tab Tamer</h1><p>Pick the orders your crew can serve. Hit both goals before you close the tab.</p></div><span class="pill" id="progress">Rush 1 of 2</span></header>
+<section class="zone mission" aria-label="Mission briefing"><h2 id="mission"></h2><p id="brief"></p></section>
+<section class="meters" aria-label="Live scoreboard">
+<div class="meter"><div class="line"><h2>Average tab</h2><output id="mean"></output></div><div class="rail" aria-hidden="true"><span class="band" id="meanBand"></span><span class="mark" id="meanMark"></span></div><p class="target" id="meanTarget"></p></div>
+<div class="meter"><div class="line"><h2>Snack share</h2><output id="share"></output></div><div class="rail" aria-hidden="true"><span class="band" id="shareBand"></span><span class="mark" id="shareMark"></span></div><p class="target" id="shareTarget"></p></div>
+</section>
+<section class="board" aria-label="Order board">
+<div class="zone"><div class="zonehead"><h2>Waiting orders</h2><span>Tap to serve</span></div><div class="tickets" id="waiting"></div></div>
+<div class="zone"><div class="zonehead"><h2>Live tab</h2><span id="slots"></span></div><div class="tickets" id="tab"></div></div>
+</section>
+<section class="register" aria-label="Register">
+<p id="live" role="status"></p><div class="actions"><button class="secondary" id="reset" type="button">Reset rush</button><button class="primary" id="submit" type="button">Close tab</button><button class="primary" id="next" type="button" hidden></button></div>
+</section>
+<section class="results" id="results" aria-label="Shift feedback" aria-live="polite"><b id="headline">Two goals, two different numbers.</b><p id="reason">Average tracks dollars per ticket. Share tracks which tickets include a snack. The price of a ticket can’t make it count twice.</p></section>
+</main>
+<script>
+"use strict";
+const levels=[
+ {name:"Happy hour",count:3,low:13,high:15,share:.6,base:[[11,0],[15,1]],pool:[[7,1],[16,0],[18,1],[12,0],[22,0],[10,1],[14,1]]},
+ {name:"The late rush",count:4,low:14,high:15,share:.5,base:[[10,0],[12,0]],pool:[[8,1],[16,1],[11,1],[20,0],[24,0],[15,1],[13,0]]}
+];
+const $=id=>document.getElementById(id);
+let stage=0,won=false,moved=-1,picked=[];
+const dollars=x=>"$"+x.toFixed(2);
+const pct=x=>new Intl.NumberFormat("en-US",{style:"percent",maximumFractionDigits:1}).format(x);
+function setBar(id,start,end,value){
+ $(""+id+"Band").style.left=start+"%";$(""+id+"Band").style.width=(end-start)+"%";
+ $(""+id+"Mark").style.left=Math.min(100,Math.max(0,value))+"%";
+}
+function calc(){
+ const level=levels[stage], rows=[...level.base,...picked.map(i=>level.pool[i])];
+ const total=rows.reduce((s,row)=>s+row[0],0), snacks=rows.reduce((s,row)=>s+row[1],0);
+ return {total,snacks,mean:total/rows.length,share:snacks/rows.length,n:rows.length};
+}
+function msg(heading,details,state=""){
+ $("headline").textContent=heading;$("reason").textContent=details;$("results").dataset.state=state;
+}
+function fmt(row,b){
+ const [amt,snack]=row;
+ const d=document.createElement("b"),s=document.createElement("small");d.textContent="$"+amt;s.textContent=snack?"Snack":"No snack";
+ if(snack)s.className="yes";b.append(d,s);return b;
+}
+function ticket(row,i,held){
+ const b=fmt(row,document.createElement("button"));
+ b.type="button";b.className="ticket"+(held?" held":"");b.id="ticket-"+i;
+ b.setAttribute("aria-label",(held?"Return ":"Serve ")+"$"+row[0]+" order, "+(row[1]?"with snack":"no snack"));
+ b.disabled=won;if(i===moved)b.dataset.moved="";
+ b.onclick=()=>change(i);return b;
+}
+function render(){
+ const l=levels[stage],m=calc();
+ $("mission").textContent=l.name;$("progress").textContent="Rush "+(stage+1)+" of "+levels.length;
+ $("brief").textContent="Serve exactly "+l.count+" waiting orders. The first two tickets are locked in.";
+ $("mean").textContent=dollars(m.mean);$("share").textContent=pct(m.share);
+ $("meanTarget").textContent="Goal "+dollars(l.low)+"–"+dollars(l.high);
+ $("shareTarget").textContent="Goal "+pct(l.share)+" or more";
+ setBar("mean",l.low/24*100,l.high/24*100,m.mean/24*100);
+ setBar("share",l.share*100,100,m.share*100);
+ $("waiting").replaceChildren(...l.pool.map((r,i)=>picked.includes(i)?null:ticket(r,i,false)).filter(Boolean));
+ const base=l.base.map(row=>{
+  const item=fmt(row,document.createElement("div"));item.className="ticket locked";
+  item.title="Already served";return item;
+ });
+ const empty=Array.from({length:l.count-picked.length},()=>{const x=document.createElement("div");x.className="ticket empty";x.textContent="Open slot";return x;});
+ $("tab").replaceChildren(...base,...picked.map(i=>ticket(l.pool[i],i,true)),...empty);
+ $("slots").textContent=picked.length+"/"+l.count+" new · tap to undo";
+ $("live").textContent=dollars(m.total)+" across "+m.n+" tickets · "+m.snacks+" with snacks";
+ $("submit").hidden=won;$("submit").disabled=picked.length!==l.count;
+ $("next").hidden=!won;$("next").textContent=stage+1<levels.length?"Start late rush":"Play again";
+}
+function change(i){
+ const l=levels[stage];
+ if(won||!l.pool[i])return;
+ if(!picked.includes(i)&&picked.length===l.count){
+  msg("Tab is full.","Tap a ticket on the live tab to send it back and open a slot.","miss");return;
+ }
+ const previous=calc();
+ picked=picked.includes(i)?picked.filter(x=>x!==i):[...picked,i];
+ moved=i;render();$("ticket-"+i)?.focus({preventScroll:true});
+ const next=calc(),changeWord=(a,b)=>b>a+1e-9?"rose":b<a-1e-9?"fell":"stayed the same";
+ msg("Average "+changeWord(previous.mean,next.mean)+". Snack share "+changeWord(previous.share,next.share)+".",
+  "A ticket’s dollars pull the average up or down. For snack share, each ticket is simply snack or no snack.");
+}
+function score(){
+ if(won||picked.length!==levels[stage].count)return;
+ const l=levels[stage],m=calc(),goodMean=m.mean>=l.low&&m.mean<=l.high,goodShare=m.share>=l.share;
+ if(!goodMean||!goodShare){
+  const hints=[];
+  if(!goodMean)hints.push(m.mean<l.low?"Swap in a pricier order.":"Swap in a cheaper order.");
+  if(!goodShare)hints.push("Swap in one that includes a snack.");
+  msg("Not ready to close.",hints.join(" ")+" You can still change your tab.","miss");return;
+ }
+ won=true;render();$("next").focus({preventScroll:true});
+ msg(stage===0?"Rush cleared.":"Shift cleared.",dollars(m.total)+" ÷ "+m.n+" gives the average of "+dollars(m.mean)+". "+m.snacks+" of "+m.n+" tickets gives the snack share of "+pct(m.share)+".");
+}
+function reset(){
+ won=false;picked=[];moved=-1;render();
+ msg("Two goals, two different numbers.","Average tracks dollars per ticket. Share tracks which tickets include a snack. The price of a ticket can’t make it count twice.");
+}
+$("reset").onclick=reset;$("submit").onclick=score;
+$("next").onclick=()=>{if(!won)return;stage=(stage+1)%levels.length;reset();$("ticket-0").focus({preventScroll:true});};
+reset();
+</script>
+</body>
+</html>

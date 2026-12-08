@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#151424"><title>Last Call · Mean or Proportion?</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;font:1rem/1.55 system-ui,sans-serif;color:#faf0db;background:radial-gradient(ellipse at 18% 9%,#3d2542,transparent 48%),radial-gradient(ellipse at 92% 95%,#202d48,transparent 44%),#141323;min-height:100vh} button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #ffda61;outline-offset:4px} button[disabled]{cursor:default} [hidden]{display:none!important}
+main{width:min(100% - 2rem,56rem);margin:0 auto;padding:2rem 0 1rem}header{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.5rem}header .label{color:#f5bf70;font-size:.9rem;letter-spacing:.14em;text-transform:uppercase;font-weight:850}header strong{display:block;font:700 clamp(2.3rem,6vw,4.25rem)/1 Georgia,serif;color:#fff4d5;letter-spacing:-.06em}header p{margin:.6rem 0 0;color:#e5d6e9} .sign{display:grid;place-items:center;min-width:6rem;height:5rem;border:1px solid #f3a773;border-radius:1.5rem;color:#ffd2a7;box-shadow:0 0 22px #fa896830,inset 0 0 22px #fa896820;transform:rotate(6deg);font-weight:800;text-align:center;line-height:1.15} .sign span{display:block;font-size:1.4rem}
+.shell{background:#201e32;border:1px solid #685873;border-radius:1.6rem;box-shadow:0 1.4rem 4rem #09071388;overflow:hidden}.meter{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 1.4rem;border-bottom:1px solid #554864;font-weight:700;color:#f6dec8}.pips{display:flex;gap:.35rem;align-items:center}.pip{width:.68rem;height:.68rem;border:1px solid #ac9bb3;border-radius:50%;background:#3b3349}.pip.on{background:#f5bf70;border-color:#f5bf70}.pip.good{background:#89e3c4;border-color:#89e3c4}.pip.miss{background:#ffad8d;border-color:#ffad8d}
+.board{padding:clamp(1rem,4vw,2rem);background:linear-gradient(180deg,#282239,#231e33 65%,#41293b 65%,#261d2d 100%)}.card{position:relative;color:#2a1e2a;background:#fff1cf;border-radius:.45rem .45rem .85rem .85rem;padding:1.25rem 1.35rem;box-shadow:0 .5rem 1.4rem #100c1b66;animation:deal .25s ease-out}.card::before{content:"";position:absolute;left:1rem;right:1rem;top:.45rem;border-top:2px dashed #bea683}.eyebrow{display:block;font-size:.86rem;font-weight:850;letter-spacing:.12em;text-transform:uppercase;color:#7c3c4a;margin-top:.15rem}h1,h2,p{margin:0}h2{font:700 clamp(1.65rem,4vw,2.4rem)/1.15 Georgia,serif;margin:.25rem 0 .55rem}.card p{font-size:1.12rem}.ask{margin-top:.55rem;font-weight:700}
+.trays{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:1rem}.tray{position:relative;text-align:left;border-radius:1rem;border:2px solid;padding:.9rem 1rem;line-height:1.3;transition:transform .15s,box-shadow .15s;min-height:5.9rem}.tray:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 .4rem 1.3rem #0005}.tray b{display:block;font-size:1.2rem}.tray small{display:block;font-size:.92rem;margin-top:.3rem}.tray .key{position:absolute;right:.75rem;top:.7rem;display:grid;place-items:center;width:1.5rem;height:1.5rem;border:1px solid currentColor;border-radius:.38rem;font-weight:800;font-size:.8rem}.share{background:#133c36;color:#d4ffee;border-color:#80d8bc}.mean{background:#4a2b39;color:#ffe0ba;border-color:#ffbc87}.tray.chosen{transform:translateY(-2px);box-shadow:0 0 0 2px #fff,0 0 24px #fff3}.tray.dim{opacity:.56}.footer{padding:1rem 1.4rem 1.25rem;min-height:8.7rem;background:#1a192b}.footer p{color:#e9ddeb}.feedback b{color:#b6f8dc}.feedback.missed b{color:#ffd1a4}.row{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:.85rem;align-items:center}.action{background:#f6c579;color:#241523;border:0;border-radius:.7rem;font-weight:850;padding:.65rem 1rem}.action.alt{background:#312947;color:#f6eafa;border:1px solid #7f6d89}.hint{font-size:.95rem}.source{color:#cabdd2;font-size:.88rem;margin-top:1rem}.source a{color:#ffcd9b}.cup{float:right;margin:.15rem 0 .45rem 1rem;font-size:2.4rem;line-height:1}.bounce{animation:deal .25s ease-out}@keyframes deal{from{transform:translateY(-8px);opacity:.55}to{transform:translateY(0);opacity:1}}@media(max-width:530px){main{padding-top:1rem}.sign{display:none}.tray{padding:.7rem .55rem}.tray b{font-size:1.02rem}.tray .key{display:none}.pips{display:none}.cup{display:none}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<header><div><div class="label">OPS 902 · Exercise 5.2</div><strong>Last Call</strong><p>Sort the tickets: share or average? No math. No timer.</p></div><div class="sign" aria-hidden="true"><div><span>✦</span>OPEN</div></div></header>
+<section class="shell" aria-label="Last Call game"><div class="meter"><span id="round"></span><div class="pips" id="pips" aria-hidden="true"></div><span id="score"></span></div>
+<div class="board"><div class="card" id="card"><span id="receipt" class="eyebrow"></span><span class="cup" aria-hidden="true">✦</span><h2 id="title" tabindex="-1"></h2><p id="description"></p><p id="ask" class="ask"></p></div>
+<div class="trays" id="trays"><button id="share" class="tray share" type="button"><b>Share</b><small>Proportion · What fraction said yes?</small><span class="key" aria-hidden="true">1</span></button><button id="mean" class="tray mean" type="button"><b>Average</b><small>Mean · How much, or how many?</small><span class="key" aria-hidden="true">2</span></button></div></div>
+<div class="footer"><p id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></p><div class="row"><button id="next" class="action" hidden>Next ticket</button><button id="retry" class="action" hidden>Replay missed tickets</button><button id="bonus" class="action alt" hidden>Try the bonus round</button><button id="reset" class="action alt" hidden>Play from the start</button></div></div>
+</section><p class="source">Five tickets adapted from <a href="https://www.openintro.org/book/os/">OpenIntro Statistics</a>, 4th ed., exercise 5.2 (CC BY-SA 3.0). Bonus scenarios are fictional.</p></main>
+<script>
+'use strict';
+const bank=[["The budget poll","64% of people in a poll say they worry a great deal about the federal budget deficit.","Do you want the share who worry a great deal, or the average of a number they each gave?","share","Each person lands in one of two groups: worries a great deal or doesn’t. The 64% is the share in one group."],["The percent-sign trap","Local TV news revenue went up 17%. Newspaper revenue went down 6.4%.","Are those percentages a share of respondents, or numerical changes in revenue?","mean","Exercise 5.2 puts this on the Mean side: those percentages describe how much revenue changed. They aren’t the share of outlets that changed. A percent sign alone isn’t enough to tell."],["Location on or off?","Students are asked whether they use location services on their phones.","You want to describe how common it is to use the feature.","share","One student gives a yes or a no. You want the share who say yes."],["Did you book a ride?","Phone users are asked whether they’ve used an app-based taxi service.","You want to know how common it is to have used the service.","share","Each person gives a yes or a no. Someone who rode ten times still counts as just one yes."],["How many rides?","This time, the same survey asks how many rides each person took last year.","You want to describe the typical number of rides per person using an average.","mean","Now each person gives a count: 0, 1, 2, and so on. You want the average of those counts."],["Bonus · Friday tabs","Each bar tab gives you the dollar amount the guest spent.","You want to know the average amount per tab.","mean","Every tab gives you a dollar amount. Average those amounts."],["Bonus · Food orders","For every tab, you check whether it included a food order.","You want to know how common it was to order food.","share","A tab either included food or it didn’t. You want the share that did."],["Bonus · Team AI use","Each team says whether it uses AI weekly.","You want to know how common weekly use is.","share","Each team gives a yes or no. Non-use doesn’t tell you whether the team is actively resisting."],["Bonus · Team time savings","Each team reports how many minutes it saved using AI last week.","You want to know the average time saved per team.","mean","Each team gives you an amount of time. You’re averaging those amounts, not counting what share used AI."]];
+const $=id=>document.getElementById(id);
+const primary=[0,1,2,3,4], extras=[5,6,7,8];
+let seq=[],idx=0,answers=[],mode='',locked=false,finished=false; 
+function start(list,label,move=true){
+ seq=[...list]; mode=label; idx=0; answers=[]; finished=false; draw(move);
+}
+function tally(){
+ $('round').textContent=mode;
+ const n=answers.filter(a=>a.ok).length;
+ $('score').textContent=n+' / '+seq.length+' right';
+ $('pips').replaceChildren(...seq.map((x,i)=>{const dot=document.createElement('span');dot.className='pip'+(answers[i]?(answers[i].ok?' good':' miss'):(i===idx?' on':''));return dot;}));
+}
+function toggle(id,show){$(id).hidden=!show}
+function draw(move){
+ const item=bank[seq[idx]]; locked=false;
+ $('receipt').textContent='Ticket '+(idx+1)+' of '+seq.length;
+ $('title').textContent=item[0];$('description').textContent=item[1];$('ask').textContent=item[2];
+ $('feedback').className='feedback hint';$('feedback').textContent='Tap Share or Average. On a keyboard, press 1 or 2.';
+ toggle('trays',true); ['next','retry','bonus','reset'].forEach(id=>toggle(id,false));
+ for(const id of ['share','mean']){$(id).disabled=false;$(id).classList.remove('chosen','dim')}
+ $('card').classList.remove('bounce');void $('card').offsetWidth;$('card').classList.add('bounce');
+ tally();if(move)$('title').focus({preventScroll:true});
+}
+function choose(choice){
+ if(locked||finished)return;
+ locked=true;const item=bank[seq[idx]],ok=item[3]===choice;
+ answers.push({card:seq[idx],ok});
+ for(const id of ['share','mean']){$(id).disabled=true; $(id).classList.toggle('chosen',id===choice); $(id).classList.toggle('dim',id!==choice)}
+ const f=$('feedback');f.className='feedback'+(ok?'':' missed');
+ const b=document.createElement('b');b.textContent=ok?'Correct. ':('This one goes in '+(item[3]==='share'?'Share':'Average')+'. ');
+ f.replaceChildren(b,document.createTextNode(item[4]));tally();
+ $('next').textContent=idx===seq.length-1?'See results':'Next ticket';toggle('next',true);$('next').focus({preventScroll:true});
+}
+function advance(){
+ if(!locked||finished)return;
+ if(idx+1<seq.length){idx++;draw(true);return}
+ finished=true;toggle('next',false);toggle('trays',false);
+ const n=answers.filter(a=>a.ok).length;
+ $('receipt').textContent='Round complete';$('title').textContent=n===seq.length?'Perfect service.':'That’s last call.';
+ $('description').textContent='You sorted '+n+' of '+seq.length+' tickets correctly.';
+ $('ask').textContent='Ask what one person, check, or team gives you: a yes/no answer or an amount.';
+ $('feedback').textContent='Same topic, different question: “Did you take a ride?” is a share. “How many rides did you take?” is an average if you want the mean count.';
+ $('feedback').className='feedback';
+ toggle('retry',answers.some(a=>!a.ok));toggle('bonus',mode!=='Bonus round');toggle('reset',true);
+ $('title').focus({preventScroll:true});
+}
+$('share').onclick=()=>choose('share');$('mean').onclick=()=>choose('mean');$('next').onclick=advance;
+$('retry').onclick=()=>{const m=answers.filter(a=>!a.ok).map(a=>a.card);if(m.length)start(m,'Replay')};
+$('bonus').onclick=()=>start(extras,'Bonus round');$('reset').onclick=()=>start(primary,'Main round');
+document.addEventListener('keydown',e=>{if(e.repeat||e.altKey||e.metaKey||e.ctrlKey)return;if(e.key==='1'&&!locked){e.preventDefault();choose('share')} else if(e.key==='2'&&!locked){e.preventDefault();choose('mean')}});
+start(primary,'Main round',false);
+</script></body></html>
