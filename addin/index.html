@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Call Stats Lab</title>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<script src="catalog.js"></script>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#191626;color:#fff2de;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+#frame{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#191626}
+#picker{padding:18px 20px;max-width:640px;margin:0 auto}
+h1{font:700 26px/1.15 Georgia,serif;margin:0 0 4px}
+.tag{font-size:12px;font-weight:800;letter-spacing:.12em;color:#bff5d7;text-transform:uppercase;margin:0 0 6px}
+p{margin:0 0 12px;color:#e0ccd9}
+label{display:block;font-weight:700;margin:14px 0 6px}
+select,button{font:inherit;border-radius:8px}
+select{width:100%;padding:8px 10px;background:#253952;color:#fff2de;border:1px solid #a995ad}
+button{margin-top:14px;padding:9px 16px;border:0;font-weight:800;background:#f6c579;color:#241523;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+#swap{position:fixed;left:6px;bottom:6px;margin:0;padding:3px 8px;font-size:11px;font-weight:700;background:#312947cc;color:#f6eafa;border:1px solid #7f6d89;opacity:.55;z-index:2}
+#swap:hover,#swap:focus-visible{opacity:1}
+[hidden]{display:none!important}
+#msg{color:#ffbbc8;margin-top:10px}
+</style>
+</head>
+<body>
+<section id="picker" hidden>
+  <p class="tag">OPS 902 · Chapters 5–7</p>
+  <h1>Last Call Stats Lab</h1>
+  <p>Pick the homework problem and whether this box shows its quiz or its game. The box remembers your choice in this workbook.</p>
+  <label for="ex">Exercise</label>
+  <select id="ex"></select>
+  <label for="kind">Show</label>
+  <select id="kind"><option value="quiz">Quiz (Last Call)</option><option value="game">Game (Behind the bar)</option></select>
+  <button id="go" type="button">Load it</button>
+  <p id="msg" role="status"></p>
+</section>
+<iframe id="frame" title="Quiz or game" hidden></iframe>
+<button id="swap" type="button" hidden>Change</button>
+<script>
+'use strict';
+(function(){
+  const $=id=>document.getElementById(id), cat=window.CATALOG||[];
+  const valid=p=>cat.some(c=>c.path===p);
+  let settings=null;
+  function show(path){
+    $('picker').hidden=true; const f=$('frame'); f.hidden=false;
+    if(f.getAttribute('src')!=='../'+path) f.src='../'+path;
+    $('swap').hidden=!settings;
+  }
+  function pick(current){
+    $('frame').hidden=true; $('swap').hidden=true; $('picker').hidden=false;
+    const exs=[...new Set(cat.map(c=>c.ex))];
+    $('ex').replaceChildren(...exs.map(e=>{const o=document.createElement('option');o.value=e;
+      const q=cat.find(c=>c.ex===e&&c.kind==='quiz');o.textContent=e+' · '+(q?q.title:'');return o}));
+    const cur=cat.find(c=>c.path===current);
+    if(cur){$('ex').value=cur.ex;$('kind').value=cur.kind}
+  }
+  $('go').onclick=()=>{
+    const c=cat.find(x=>x.ex===$('ex').value&&x.kind===$('kind').value); if(!c)return;
+    if(!settings){show(c.path);return}
+    $('go').disabled=true; settings.set('page',c.path);
+    settings.saveAsync(r=>{ $('go').disabled=false;
+      if(r.status===Office.AsyncResultStatus.Succeeded){show(c.path)}
+      else{$('msg').textContent='Couldn’t save the choice in this workbook. It will show now but may reset next time.';show(c.path)}});
+  };
+  $('swap').onclick=()=>pick(settings&&settings.get('page'));
+  function start(){
+    const q=new URLSearchParams(location.search).get('page');
+    const saved=settings&&settings.get('page');
+    const page=valid(saved)?saved:valid(q)?q:null;
+    if(page)show(page); else pick(null);
+  }
+  if(window.Office&&Office.onReady){
+    Office.onReady(()=>{try{settings=Office.context&&Office.context.document&&Office.context.document.settings||null}catch(e){settings=null}start()});
+  } else start();
+})();
+</script>
+</body>
+</html>
