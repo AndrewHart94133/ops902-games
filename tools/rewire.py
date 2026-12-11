@@ -17,12 +17,12 @@ for name,rid in re.findall(r'<sheet name="([^"]+)" sheetId="\d+"[^>]*r:id="(rId\
     for fname,r in frames:
         tgt=re.search(r'Id="%s"[^>]*Target="([^"]+)"'%r,drel) or re.search(r'Target="([^"]+)"[^>]*Id="%s"'%r,drel)
         wp=os.path.normpath(os.path.join(f'{work}/xl/drawings',tgt.group(1)))
-        page=(d+'/') if fname.startswith('Last Call') else (d+'/chalkboard/') if fname.startswith('Chalkboard') else (special.get(name,d+'/shift-lab/'))
+        page=(d+'/') if fname.startswith('Last Call') else (d+'/check-in/') if fname.startswith('Check-In') else (d+'/chalkboard/') if fname.startswith('Chalkboard') else (special.get(name,d+'/shift-lab/'))
         we=open(wp).read()
         we=re.sub(r'<we:reference [^>]*/>',f'<we:reference id="{addin_id}" version="1.0.0.0" store="{store}" storeType="{storetype}"/>',we)
         we=re.sub(r'<we:properties\s*/>|<we:properties>.*?</we:properties>',f'<we:properties><we:property name="page" value="&quot;{page}&quot;"/></we:properties>',we,flags=re.S)
         open(wp,'w').write(we); n+=1; log.append((name,fname,page))
-assert n in (138,207),n
+assert n in (117,138,207),n
 if os.path.exists(out): os.remove(out)
 subprocess.check_call(['zip','-q','-X','-r',os.path.abspath(out),'[Content_Types].xml','_rels','docProps','xl'],cwd=work)
 print(n,log[:3],log[-2:])

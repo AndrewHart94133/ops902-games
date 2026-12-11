@@ -59,7 +59,7 @@ button:disabled{opacity:.5;cursor:default}
     if(cur){$('ex').value=cur.ex;$('kind').value=cur.kind}
   }
   $('go').onclick=()=>{
-    const c=cat.find(x=>x.ex===$('ex').value&&x.kind===$('kind').value); if(!c){$('msg').textContent='Chapters 8–9 have Chalkboard games only.';return}
+    const c=cat.find(x=>x.ex===$('ex').value&&x.kind===$('kind').value); if(!c)return;
     if(!settings){show(c.path);return}
     $('go').disabled=true; settings.set('page',c.path);
     settings.saveAsync(r=>{ $('go').disabled=false;
