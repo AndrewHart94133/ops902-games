@@ -27,7 +27,7 @@ button:disabled{opacity:.5;cursor:default}
 </head>
 <body>
 <section id="picker" hidden>
-  <p class="tag">OPS 902 · Chapters 5–7</p>
+  <p class="tag">OPS 902 · Chapters 5–9</p>
   <h1>Last Call Stats Lab</h1>
   <p>Pick the homework problem and whether this box shows its quiz or its game. The box remembers your choice in this workbook.</p>
   <label for="ex">Exercise</label>
@@ -54,12 +54,12 @@ button:disabled{opacity:.5;cursor:default}
     $('frame').hidden=true; $('swap').hidden=true; $('picker').hidden=false;
     const exs=[...new Set(cat.map(c=>c.ex))];
     $('ex').replaceChildren(...exs.map(e=>{const o=document.createElement('option');o.value=e;
-      const q=cat.find(c=>c.ex===e&&c.kind==='quiz');o.textContent=e+' · '+(q?q.title:'');return o}));
+      const q=cat.find(c=>c.ex===e&&c.kind==='quiz')||cat.find(c=>c.ex===e);o.textContent=e+' · '+(q?q.title:'');return o}));
     const cur=cat.find(c=>c.path===current);
     if(cur){$('ex').value=cur.ex;$('kind').value=cur.kind}
   }
   $('go').onclick=()=>{
-    const c=cat.find(x=>x.ex===$('ex').value&&x.kind===$('kind').value); if(!c)return;
+    const c=cat.find(x=>x.ex===$('ex').value&&x.kind===$('kind').value); if(!c){$('msg').textContent='Chapters 8–9 have Chalkboard games only.';return}
     if(!settings){show(c.path);return}
     $('go').disabled=true; settings.set('page',c.path);
     settings.saveAsync(r=>{ $('go').disabled=false;
